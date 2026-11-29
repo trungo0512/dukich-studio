@@ -22,7 +22,7 @@ export function mountDocPresenter(rootEl, doc, { onBackToLauncher }) {
   document.body.className = `paper-grid mode-presenter mode-pdf mode-doc is-${format}`;
   document.title = `${doc.title} - ${BRAND_CONFIG.pageTitleSuffix}`;
 
-  let activeTheme = applyTheme(getSavedTheme('1'));
+  let activeTheme = applyTheme(getSavedTheme('du-kich'));
   let gridOn = applyGrid(getSavedGrid(true));
   let totalPages = 1;
   let currentPage = parseHashPage();
@@ -591,6 +591,44 @@ export function mountDocPresenter(rootEl, doc, { onBackToLauncher }) {
     }
   }
 
+  function sanitizeRenderedDocDom(containerEl) {
+    if (!containerEl) return;
+    containerEl
+      .querySelectorAll('script, iframe, object, embed, form, base, meta, link[rel="import"], foreignObject')
+      .forEach((el) => el.remove());
+
+    const isUnsafeScheme = (raw) => {
+      const cleaned = String(raw || '')
+        .replace(/[\u0000-\u0020\u007f]+/g, '')
+        .toLowerCase();
+      return (
+        cleaned.startsWith('javascript:') ||
+        cleaned.startsWith('vbscript:') ||
+        cleaned.startsWith('data:text/html') ||
+        cleaned.startsWith('data:image/svg+xml')
+      );
+    };
+
+    const allEls = [containerEl, ...containerEl.querySelectorAll('*')];
+    for (const el of allEls) {
+      for (const attr of Array.from(el.attributes || [])) {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith('on') || name === 'srcdoc') {
+          el.removeAttribute(attr.name);
+          continue;
+        }
+        if (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'formaction') {
+          if (isUnsafeScheme(attr.value)) {
+            el.removeAttribute(attr.name);
+          } else if (name === 'href' && el.tagName === 'A' && /^https?:/i.test(attr.value.trim())) {
+            el.setAttribute('rel', 'noopener noreferrer');
+            el.setAttribute('target', '_blank');
+          }
+        }
+      }
+    }
+  }
+
   function setZoom(nextZoom) {
     zoom = Math.max(0.6, Math.min(2.4, Math.round(nextZoom * 100) / 100));
     applyZoom();
@@ -607,6 +645,7 @@ export function mountDocPresenter(rootEl, doc, { onBackToLauncher }) {
 
     if (isPptx && pptxPreviewer) {
       pptxPreviewer.renderSingleSlide(currentPage - 1);
+      sanitizeRenderedDocDom(surfaceHostEl);
       mountToolsForCurrentView();
     } else if (!isPptx && docxPageEls.length > 0) {
       showFocusedDocxPage();
@@ -650,6 +689,7 @@ export function mountDocPresenter(rootEl, doc, { onBackToLauncher }) {
         totalPages = Math.max(1, Number(pptxPreviewer.slideCount) || 1);
         currentPage = Math.max(1, Math.min(totalPages, currentPage));
         pptxPreviewer.renderSingleSlide(currentPage - 1);
+        sanitizeRenderedDocDom(surfaceHostEl);
         applyZoom();
         syncHash(currentPage, true);
         mountToolsForCurrentView();
@@ -672,10 +712,12 @@ export function mountDocPresenter(rootEl, doc, { onBackToLauncher }) {
           breakPages: true,
           useBase64URL: true,
           renderHeaders: true,
-          renderFooters: true
+          renderFooters: true,
+          renderAltChunks: false
         });
         if (isDestroyed) return;
 
+        sanitizeRenderedDocDom(bodyEl);
         syncDocxThemeFontAliases(styleEl);
         paginateOversizedDocxPages(bodyEl);
 

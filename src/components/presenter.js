@@ -24,7 +24,7 @@ function parseHashSlideIndex(total) {
   return num;
 }
 
-export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
+export function mountPresenter(rootEl, deck, { onBackToLauncher, apolloCopilot = null }) {
   document.body.className = 'paper-grid mode-presenter';
 
   let total = Math.max(1, deck.slides.length);
@@ -248,7 +248,7 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
         e.stopPropagation();
         const at = parseInt(btn.dataset.addSlideAt, 10);
         if (!Number.isNaN(at)) {
-          slideEditor?.insertSlideAt(at);
+          slideEditor?.openAddSlideAt?.(at);
         }
       });
     });
@@ -394,6 +394,21 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
                     <line x1="9" y1="4" x2="9" y2="20"></line>
                     <path d="M13.5 13.5 17.5 9.5"></path>
                   </svg>
+                </button>
+                <button
+                  type="button"
+                  class="foot-pill foot-apollo-btn apollo-trigger-btn ${apolloCopilot?.isOpen?.() ? 'is-active' : ''}"
+                  data-action="toggle-apollo"
+                  title="${escapeHtml(t('apolloTitle'))}"
+                  aria-label="${escapeHtml(t('apolloFull'))}"
+                  aria-expanded="${apolloCopilot?.isOpen?.() ? 'true' : 'false'}"
+                >
+                  <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 2.2 10.6 6.8 15.2 8.4l-4.6 1.6L9 14.6l-1.6-4.6L2.8 8.4l4.6-1.6L9 2.2Z"></path>
+                    <circle cx="14.2" cy="14" r="1.2" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                  <span class="apollo-lbl-full">${escapeHtml(t('apolloFull'))}</span>
+                  <span class="apollo-lbl-mid">${escapeHtml(t('apolloShort'))}</span>
                 </button>
               </div>
             </div>
@@ -566,6 +581,13 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
       });
     }
 
+    const apolloBtn = rootEl.querySelector('[data-action="toggle-apollo"]');
+    if (apolloBtn) {
+      apolloBtn.addEventListener('click', () => {
+        apolloCopilot?.toggle();
+      });
+    }
+
     const handBtn = rootEl.querySelector('[data-action="hand-tool"]');
     if (handBtn) {
       handBtn.addEventListener('click', () => {
@@ -694,6 +716,65 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
     bindSlideMainInteractions(slide, stageEl);
     animateHighlights();
     slideEditor?.refreshForSlideChange();
+    syncApolloDeckContext();
+  }
+
+  function syncApolloDeckContext() {
+    if (!apolloCopilot) return;
+    apolloCopilot.setContext({
+      kind: 'deck',
+      label: `Deck · ${pad2(currentIndex)}/${pad2(total)}`,
+      getSnapshot: () => ({
+        mode: 'deck',
+        title: deck.title,
+        subtitle: deck.subtitle || '',
+        currentSlideNumber: currentIndex,
+        totalSlides: deck.slides.length,
+        currentSlide: deck.slides[currentIndex - 1] || null,
+        outline: deck.slides.map((s, idx) => ({
+          n: idx + 1,
+          type: s.type,
+          chapter: s.chapter || '',
+          title: stripMarkup(s.title || s.quote || s.kicker || '')
+        }))
+      }),
+      onApplyAction: async (action) => {
+        if (!action || (action.type !== 'patch_current_slide' && action.type !== 'insert_slides')) {
+          return false;
+        }
+        if (action.type === 'patch_current_slide') {
+          deck.slides[currentIndex - 1] = action.slide;
+        } else if (action.type === 'insert_slides') {
+          const insertIdx = action.position === 'end' ? deck.slides.length : currentIndex;
+          deck.slides.splice(insertIdx, 0, ...action.slides);
+          currentIndex = Math.min(deck.slides.length, insertIdx + 1);
+          total = Math.max(1, deck.slides.length);
+        }
+
+        const resp = await fetch('/@api/save-deck', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            relDir: deck.relDir,
+            deckData: {
+              title: deck.title,
+              subtitle: deck.subtitle || '',
+              defaultTheme: deck.defaultTheme || 'du-kich',
+              defaultGrid: deck.defaultGrid !== false,
+              slides: deck.slides
+            }
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'Cannot save slides.json');
+        }
+        livePatchSlide({ fullDeckChanged: true });
+        slideEditor?.refreshForSlideChange?.();
+        syncApolloDeckContext();
+        return true;
+      }
+    });
   }
 
   function bindSlideMainInteractions(slide, stageEl) {
@@ -882,10 +963,12 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
       const resetBtn = rvRoot.querySelector('[data-rv-action="reset"]');
       const newSetBtn = rvRoot.querySelector('[data-rv-action="new-set"]');
 
-      const renderRefBtn = (refSlide) =>
-        refSlide
-          ? `<button type="button" class="rv-ref-btn" data-rv-goto="${Number(refSlide)}" title="Xem lại kiến thức ở Slide ${String(refSlide).padStart(2, '0')}">↗ ${String(refSlide).padStart(2, '0')}</button>`
-          : '';
+      const renderRefBtn = (refSlide) => {
+        const n = Number(refSlide);
+        if (!Number.isFinite(n) || n <= 0) return '';
+        const safeNum = Math.trunc(n);
+        return `<button type="button" class="rv-ref-btn" data-rv-goto="${safeNum}" title="Xem lại kiến thức ở Slide ${String(safeNum).padStart(2, '0')}">↗ ${String(safeNum).padStart(2, '0')}</button>`;
+      };
 
       const applyGrading = () => {
         const rvItems = Array.from(rvRoot.querySelectorAll('[data-rv-item]'));
@@ -1389,6 +1472,7 @@ export function mountPresenter(rootEl, deck, { onBackToLauncher }) {
     }
 
     bindSlideMainInteractions(slide, stageEl);
+    syncApolloDeckContext();
   }
 
   function isEditableTarget(target) {

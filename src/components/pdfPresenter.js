@@ -1,7 +1,7 @@
 import * as pdfjsLib from 'pdfjs-dist';
+import { BRAND_CONFIG } from '../lib/brand.js';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { escapeHtml } from '../lib/markdown.js';
-import { BRAND_CONFIG } from '../lib/brand.js';
 import { t } from '../lib/i18n.js';
 import { THEMES, applyGrid, applyTheme, getSavedGrid, getSavedTheme } from '../lib/themes.js';
 import { createTeacherTools } from './teacherTools.js';
@@ -24,7 +24,7 @@ export function mountPdfPresenter(rootEl, book, { onBackToLauncher }) {
   document.body.className = 'paper-grid mode-presenter mode-pdf';
   document.title = `${book.title} - ${BRAND_CONFIG.pageTitleSuffix}`;
 
-  let activeTheme = applyTheme(getSavedTheme('1'));
+  let activeTheme = applyTheme(getSavedTheme('du-kich'));
   let gridOn = applyGrid(getSavedGrid(true));
   let pdfDoc = null;
   let totalPages = 1;

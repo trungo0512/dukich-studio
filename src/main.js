@@ -1,3 +1,6 @@
+import { installSameOriginApiGuard } from './lib/apiClient.js';
+installSameOriginApiGuard();
+
 import './styles/themes.css';
 import './styles/engine.css';
 import { getDeckBySlug } from './lib/decks.js';
@@ -7,17 +10,26 @@ import { mountPresenter } from './components/presenter.js';
 import { mountPdfPresenter } from './components/pdfPresenter.js';
 import { mountDocPresenter } from './components/docPresenter.js';
 import { closeWhiteboardOverlay } from './components/whiteboardOverlay.js';
+import { createApolloCopilot } from './components/apolloCopilot.js';
 
 const appRoot = document.getElementById('app');
 let cleanupCurrent = null;
 let mountedKey = null;
+
+const apolloCopilot = createApolloCopilot({
+  onOpenDeck: (slug, slideNum = 1) => navigateToDeck(slug, slideNum),
+  onOpenNote: (slug, pageNum = 1) => navigateToNote(slug, pageNum)
+});
 
 function getParamsFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return {
     deck: params.get('deck'),
     book: params.get('book'),
-    board: params.get('board')
+    board: params.get('board'),
+    note: params.get('note'),
+    classes: params.get('classes'),
+    classId: params.get('class')
   };
 }
 
@@ -41,6 +53,18 @@ function navigateToBook(bookId, pageNum = 1) {
 function navigateToBoard(slug) {
   const url = `${window.location.pathname}?board=${encodeURIComponent(slug)}`;
   window.history.pushState(null, '', url);
+  route();
+}
+
+function navigateToNote(slug, pageNum = 1) {
+  const url = `${window.location.pathname}?note=${encodeURIComponent(slug)}#${pageNum}`;
+  window.history.pushState(null, '', url);
+  route();
+}
+
+function navigateToClasses(classId = '') {
+  const q = classId ? `?classes=1&class=${encodeURIComponent(classId)}` : '?classes=1';
+  window.history.pushState(null, '', `${window.location.pathname}${q}`);
   route();
 }
 
@@ -125,17 +149,21 @@ async function openLocalDocFile(file) {
 }
 
 function route() {
-  const { deck: deckSlug, book: bookId, board: boardSlug } = getParamsFromUrl();
+  const { deck: deckSlug, book: bookId, board: boardSlug, note: noteSlug, classes: classesFlag, classId } = getParamsFromUrl();
   const book = bookId ? getCourseBookById(bookId) : null;
-  const deck = !book && !bookId && !boardSlug && deckSlug ? getDeckBySlug(deckSlug) : null;
+  const deck = !book && !bookId && !boardSlug && !noteSlug && !classesFlag && deckSlug ? getDeckBySlug(deckSlug) : null;
 
-  const nextKey = boardSlug
-    ? `board:${boardSlug}`
-    : bookId
-      ? `book:${bookId}`
-      : deck
-        ? `deck:${deck.slug}`
-        : 'launcher';
+  const nextKey = noteSlug
+    ? `note:${noteSlug}`
+    : boardSlug
+      ? `board:${boardSlug}`
+      : bookId
+        ? `book:${bookId}`
+        : deck
+          ? `deck:${deck.slug}`
+          : classesFlag
+            ? 'classes'
+            : 'launcher';
   if (mountedKey === nextKey && nextKey !== 'launcher') {
     return;
   }
@@ -147,8 +175,28 @@ function route() {
 
   mountedKey = nextKey;
 
-  if (boardSlug) {
+  if (noteSlug) {
     closeWhiteboardOverlay();
+    apolloCopilot.setVisible(true);
+    const token = nextKey;
+    document.body.className = 'paper-grid mode-presenter mode-note';
+    appRoot.innerHTML = `<div class="note-shell paper-grid"><div class="note-loading">Opening note...</div></div>`;
+    import('./components/notePresenter.js')
+      .then(({ mountNotePresenter }) => {
+        if (mountedKey !== token) return;
+        cleanupCurrent = mountNotePresenter(appRoot, noteSlug, {
+          onBackToLauncher: navigateToLauncher,
+          apolloCopilot
+        });
+      })
+      .catch(() => {
+        if (mountedKey !== token) return;
+        navigateToLauncher();
+      });
+  } else if (boardSlug) {
+    closeWhiteboardOverlay();
+    apolloCopilot.close();
+    apolloCopilot.setVisible(false);
     const token = nextKey;
     document.body.className = 'paper-grid mode-presenter mode-whiteboard';
     appRoot.innerHTML = `<div class="wb-shell paper-grid"><div class="wb-stage"><div class="wb-loading">Opening whiteboard...</div></div></div>`;
@@ -165,6 +213,8 @@ function route() {
         navigateToLauncher();
       });
   } else if (bookId) {
+    apolloCopilot.close();
+    apolloCopilot.setVisible(false);
     const mountFoundBook = (resolvedBook) => {
       if (resolvedBook.format === 'docx' || resolvedBook.format === 'pptx') {
         cleanupCurrent = mountDocPresenter(appRoot, resolvedBook, {
@@ -205,15 +255,44 @@ function route() {
         });
     }
   } else if (deck) {
+    apolloCopilot.setVisible(true);
     cleanupCurrent = mountPresenter(appRoot, deck, {
-      onBackToLauncher: navigateToLauncher
+      onBackToLauncher: navigateToLauncher,
+      apolloCopilot
     });
+  } else if (classesFlag) {
+    closeWhiteboardOverlay();
+    apolloCopilot.setVisible(true);
+    const token = nextKey;
+    document.body.className = 'paper-grid mode-classes';
+    appRoot.innerHTML = `<div class="cls-loading">Loading...</div>`;
+    import('./components/classesPresenter.js')
+      .then(({ mountClassesPresenter }) => {
+        if (mountedKey !== token) return;
+        cleanupCurrent = mountClassesPresenter(appRoot, {
+          initialClassId: classId || '',
+          onBackToLauncher: navigateToLauncher,
+          onSelectClassUrl: (cid) => {
+            const q = cid ? `?classes=1&class=${encodeURIComponent(cid)}` : '?classes=1';
+            window.history.replaceState(null, '', `${window.location.pathname}${q}`);
+          },
+          apolloCopilot
+        });
+      })
+      .catch(() => {
+        if (mountedKey !== token) return;
+        navigateToLauncher();
+      });
   } else {
+    apolloCopilot.setVisible(true);
     cleanupCurrent = mountLauncher(appRoot, {
       onOpenDeck: navigateToDeck,
       onOpenBook: navigateToBook,
       onOpenLocalPdf: openLocalDocFile,
-      onOpenBoard: navigateToBoard
+      onOpenBoard: navigateToBoard,
+      onOpenNote: navigateToNote,
+      onOpenClasses: navigateToClasses,
+      apolloCopilot
     });
   }
 }

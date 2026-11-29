@@ -64,7 +64,7 @@ function registerDeck(folder, subfolder, slug, mod, relDir) {
     subtitle: data.subtitle || data.meta?.subtitle || '',
     date: data.date || data.meta?.date || '',
     author: data.author || data.meta?.author || '',
-    defaultTheme: data.defaultTheme || '1',
+    defaultTheme: data.defaultTheme || 'du-kich',
     defaultGrid: data.defaultGrid !== false,
     slides: Array.isArray(data.slides) ? data.slides : []
   });
@@ -152,14 +152,15 @@ export function getRootFolderMeta(folderId) {
     const data = mod.default || mod;
     return {
       title: data.title || '',
-      sub: data.sub || ''
+      sub: data.sub || '',
+      icon: data.icon || ''
     };
   }
   return null;
 }
 
 export function getCustomRootFolders() {
-  const BUILTIN = new Set(['slide-decks', 'lesson-decks', 'test-decks', 'course-books', 'ebooks', 'whiteboards']);
+  const BUILTIN = new Set(['slide-decks', 'lesson-decks', 'test-decks', 'course-books', 'ebooks', 'whiteboards', 'notes']);
   const map = {};
 
   for (const [path, mod] of Object.entries(rootFolderMetaModules)) {
@@ -171,7 +172,8 @@ export function getCustomRootFolders() {
     map[id] = {
       id,
       title: data.title || id.replace(/-/g, ' '),
-      sub: data.sub || ''
+      sub: data.sub || '',
+      icon: data.icon || ''
     };
   }
 

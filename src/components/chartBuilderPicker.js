@@ -26,14 +26,14 @@ const CHART_PRESETS = {
     csv: `Năm, Nhóm A, Nhóm B\n2021, 35, 22\n2022, 48, 38\n2023, 62, 54\n2024, 78, 65`
   },
   bar: {
-    title: 'So sánh điểm trung bình',
+    title: 'So sánh kết quả',
     unit: '',
-    csv: `Môn học, Lớp A, Lớp B\nToán, 8.5, 7.5\nLý, 8.0, 7.0\nHóa, 7.5, 6.8\nSinh, 8.2, 7.4`
+    csv: `Kỹ năng, Lớp 1, Lớp 2\nListening, 7.5, 6.5\nReading, 8.0, 7.0\nWriting, 6.5, 6.0\nSpeaking, 7.0, 6.5`
   },
   pie: {
     title: 'Cơ cấu tỷ lệ',
     unit: '%',
-    csv: `Nhóm A, 35\nNhóm B, 25\nNhóm C, 22\nNhóm D, 18`
+    csv: `Reading, 35\nListening, 25\nWriting, 22\nSpeaking, 18`
   }
 };
 
@@ -225,7 +225,7 @@ export function createChartBuilderPicker(
           const col = CHART_PALETTE[si % CHART_PALETTE.length];
           parts.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="2" fill="${col}" fill-opacity="0.88"/>`);
           if (showValues) {
-            parts.push(`<text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${col}">${fmtNum(val, unit)}</text>`);
+            parts.push(`<text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${col}">${escapeHtml(fmtNum(val, unit))}</text>`);
           }
         }
         parts.push(`<text x="${(slotLeft + slotW / 2).toFixed(1)}" y="${padT + plotH + 12}" text-anchor="middle" font-size="8.5" fill="currentColor">${escapeHtml(cat.slice(0, 10))}</text>`);
@@ -246,7 +246,7 @@ export function createChartBuilderPicker(
         pts.forEach(([px, py, val]) => {
           parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="${col}"/>`);
           if (showValues) {
-            parts.push(`<text x="${px.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${col}">${fmtNum(val, unit)}</text>`);
+            parts.push(`<text x="${px.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${col}">${escapeHtml(fmtNum(val, unit))}</text>`);
           }
         });
       }

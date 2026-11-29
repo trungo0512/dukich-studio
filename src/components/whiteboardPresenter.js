@@ -49,6 +49,7 @@ function ensureSlideDeckBodyFontForExcalidraw() {
 }
 
 const CANVAS_BG_BY_THEME = {
+  'du-kich': '#FAF8F2',
   '1': '#F6FBF9',
   '2': '#F2F7FA',
   // Excalidraw dark theme applies invert(93%) hue-rotate(180deg) to canvas colors:
@@ -59,6 +60,7 @@ const CANVAS_BG_BY_THEME = {
 
 // Yellow Highlighter stroke hex (adjusted for Excalidraw dark-mode filter inversion on dark themes)
 const YELLOW_HIGHLIGHTER_HEX_BY_THEME = {
+  'du-kich': '#ffda44',
   '1': '#ffd630',
   '2': '#ffda44',
   '3': '#b88600',
@@ -255,7 +257,7 @@ export function mountWhiteboardPresenter(
     document.title = `Whiteboard - ${BRAND_CONFIG.pageTitleSuffix}`;
   }
 
-  let activeTheme = applyTheme(getSavedTheme('1'));
+  let activeTheme = applyTheme(getSavedTheme('du-kich'));
   let gridOn = applyGrid(getSavedGrid(true));
   let disposed = false;
   let reactRoot = null;
@@ -280,7 +282,7 @@ export function mountWhiteboardPresenter(
   let openCustomGroup = null; // null | 'shape' | 'laser'
   let domObserver = null;
 
-  // Particle Laser particle engine state (matching teacherTools.js Techno Particle Laser)
+  // DK Laser particle engine state (matching teacherTools.js Techno Particle Laser)
   let dkParticles = [];
   let dkLastSpawn = { x: -999, y: -999, t: 0 };
   let dkLaserRaf = null;
@@ -340,7 +342,7 @@ export function mountWhiteboardPresenter(
   spotlightEl.setAttribute('aria-hidden', 'true');
   stageEl.appendChild(spotlightEl);
 
-  // Particle Laser Techno Particle overlay canvas
+  // DK Laser Techno Particle overlay canvas
   const dkLaserCanvas = document.createElement('canvas');
   dkLaserCanvas.className = 'wb-dk-laser-canvas';
   dkLaserCanvas.setAttribute('aria-hidden', 'true');
@@ -1206,7 +1208,7 @@ export function mountWhiteboardPresenter(
       container.appendChild(
         createToolbarDropdownItem({
           id: 'dk-laser',
-          label: 'Particle Laser',
+          label: 'DK Laser',
           shortcut: '',
           iconSvg: ICON_LASER_DK,
           selected: false,
@@ -1330,7 +1332,7 @@ export function mountWhiteboardPresenter(
       imgLabel.insertAdjacentElement('afterend', hlBtn);
     }
 
-    // When clicking any native Excalidraw toolbar icon, turn off Particle Laser and close custom dropdowns
+    // When clicking any native Excalidraw toolbar icon, turn off DK Laser and close custom dropdowns
     stageEl.querySelectorAll('.App-toolbar input[type="radio"]').forEach((inp) => {
       if (inp.dataset.wbBound) return;
       inp.dataset.wbBound = '1';
@@ -1686,7 +1688,7 @@ export function mountWhiteboardPresenter(
   });
 
   // Synchronized hotkeys:
-  // V = Hand, Q = Selection, R/D/O = Shapes, L = Default Laser (Particle Laser has no hotkey), P = Pen, T = Text, H = Smart Yellow Highlighter, S = Spotlight, N = Note, M = Timer, G = Grid, F = Fullscreen
+  // V = Hand, Q = Selection, R/D/O = Shapes, L = Default Laser (DK Laser has no hotkey), P = Pen, T = Text, H = Smart Yellow Highlighter, S = Spotlight, N = Note, M = Timer, G = Grid, F = Fullscreen
   function onKeyDownCapture(e) {
     if (!isActive()) return;
 

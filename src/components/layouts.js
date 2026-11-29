@@ -334,7 +334,7 @@ function renderToc(slide, deck) {
 
   if (Array.isArray(slide.items) && slide.items.length > 0) {
     entries = slide.items.map((item, idx) => ({
-      target: item.target || idx + 3,
+      target: Math.max(1, Math.trunc(Number(item.target) || idx + 3)),
       number: item.number || String(idx + 1).padStart(2, '0'),
       title: item.title || '',
       chapter: item.chapter || ''
@@ -1673,6 +1673,205 @@ function renderReview(slide) {
   `;
 }
 
+function renderCompare(slide) {
+  const leftItems = Array.isArray(slide.leftItems) ? slide.leftItems : [];
+  const rightItems = Array.isArray(slide.rightItems) ? slide.rightItems : [];
+  return `
+    <div class="layout-compare">
+      <div class="grid-head">
+        ${slide.kicker ? `<div class="kicker">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="compare-title">${parseInline(slide.title || '')}</h2>
+        ${slide.subtitle ? `<p class="grid-sub">${parseInline(slide.subtitle)}</p>` : ''}
+      </div>
+      <div class="compare-cols">
+        <article class="compare-col is-left">
+          <div class="compare-col-head">
+            ${slide.leftBadge ? `<span class="compare-badge">${escapeHtml(slide.leftBadge)}</span>` : ''}
+            ${slide.leftTitle ? `<h3 class="compare-col-title">${parseInline(slide.leftTitle)}</h3>` : ''}
+          </div>
+          <ul class="compare-list">
+            ${leftItems.map((it) => `<li>${parseInline(it)}</li>`).join('')}
+          </ul>
+        </article>
+        <article class="compare-col is-right">
+          <div class="compare-col-head">
+            ${slide.rightBadge ? `<span class="compare-badge is-accent">${escapeHtml(slide.rightBadge)}</span>` : ''}
+            ${slide.rightTitle ? `<h3 class="compare-col-title">${parseInline(slide.rightTitle)}</h3>` : ''}
+          </div>
+          <ul class="compare-list">
+            ${rightItems.map((it) => `<li>${parseInline(it)}</li>`).join('')}
+          </ul>
+        </article>
+      </div>
+      ${slide.footnote ? `<div class="slide-footnote">${parseInline(slide.footnote)}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderSteps(slide) {
+  const steps = Array.isArray(slide.steps) ? slide.steps : [];
+  const count = Math.max(2, Math.min(5, steps.length || 3));
+  return `
+    <div class="layout-steps">
+      <div class="grid-head">
+        ${slide.kicker ? `<div class="kicker">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="steps-title">${parseInline(slide.title || '')}</h2>
+        ${slide.subtitle ? `<p class="grid-sub">${parseInline(slide.subtitle)}</p>` : ''}
+      </div>
+      <div class="steps-track" style="--steps-count: ${count};">
+        ${steps
+          .map((item, idx) => {
+            const num = item.number || String(idx + 1).padStart(2, '0');
+            return `
+              <article class="step-card">
+                <div class="step-card-head">
+                  <span class="step-card-num">${escapeHtml(num)}</span>
+                  <span class="step-card-line" aria-hidden="true"></span>
+                </div>
+                ${item.title ? `<h3 class="step-card-title">${parseInline(item.title)}</h3>` : ''}
+                ${item.body ? `<p class="step-card-body">${parseInline(item.body)}</p>` : ''}
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+      ${slide.footnote ? `<div class="slide-footnote">${parseInline(slide.footnote)}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderStats(slide) {
+  const items = Array.isArray(slide.items) ? slide.items : [];
+  const count = Math.max(2, Math.min(4, items.length || 3));
+  return `
+    <div class="layout-stats">
+      <div class="grid-head">
+        ${slide.kicker ? `<div class="kicker">${escapeHtml(slide.kicker)}</div>` : ''}
+        <h2 class="stats-title">${parseInline(slide.title || '')}</h2>
+        ${slide.subtitle ? `<p class="grid-sub">${parseInline(slide.subtitle)}</p>` : ''}
+      </div>
+      <div class="stats-grid" style="--stats-count: ${count};">
+        ${items
+          .map(
+            (item) => `
+          <article class="stat-card">
+            <div class="stat-value">${escapeHtml(item.value || '')}</div>
+            <div class="stat-rule" aria-hidden="true"></div>
+            <div class="stat-label">${parseInline(item.label || '')}</div>
+            ${item.desc ? `<p class="stat-desc">${parseInline(item.desc)}</p>` : ''}
+          </article>`
+          )
+          .join('')}
+      </div>
+      ${slide.footnote ? `<div class="slide-footnote">${parseInline(slide.footnote)}</div>` : ''}
+    </div>
+  `;
+}
+
+const CANVAS_COLOR_MAP = {
+  ink: 'var(--ink-primary)',
+  muted: 'var(--ink-secondary)',
+  accent: 'var(--accent)',
+  brand: 'var(--brand-emphasis)',
+  white: '#FFFFFF'
+};
+
+const CANVAS_BG_MAP = {
+  transparent: 'transparent',
+  card: 'var(--card-bg)',
+  elevated: 'var(--paper-elevated)',
+  'accent-soft': 'var(--accent-soft)',
+  accent: 'var(--accent)',
+  brand: 'var(--brand-emphasis)',
+  white: '#FFFFFF'
+};
+
+function resolveCanvasColor(val, fallback = 'var(--ink-primary)') {
+  if (!val) return fallback;
+  if (CANVAS_COLOR_MAP[val]) return CANVAS_COLOR_MAP[val];
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val)) return val;
+  return fallback;
+}
+
+function resolveCanvasBg(val, fallback = 'transparent') {
+  if (!val) return fallback;
+  if (CANVAS_BG_MAP[val]) return CANVAS_BG_MAP[val];
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(val)) return val;
+  return fallback;
+}
+
+function renderCanvas(slide, deck) {
+  const elements = Array.isArray(slide.elements) ? slide.elements : [];
+  return `
+    <div class="layout-canvas" data-cv-stage>
+      ${elements.length === 0 ? `<div class="cv-empty-hint">${escapeHtml(t('seCanvasEmptyHint'))}</div>` : ''}
+      ${elements
+        .map((el, idx) => {
+          const kind = el.kind || 'text';
+          const x = Number(el.x ?? 10);
+          const y = Number(el.y ?? 10);
+          const w = Math.max(2, Number(el.w ?? 25));
+          const h = Math.max(2, Number(el.h ?? 12));
+          const opacity = Math.max(10, Math.min(100, Number(el.opacity ?? 100))) / 100;
+          const fontSize = Math.max(0.7, Math.min(8, Number(el.fontSize ?? 1.6)));
+          const fontWeight = Number(el.fontWeight ?? 600);
+          const align = ['left', 'center', 'right'].includes(el.align) ? el.align : 'left';
+          const color = resolveCanvasColor(el.color, kind === 'line' ? 'var(--accent)' : 'var(--ink-primary)');
+          const bg = resolveCanvasBg(el.bg, kind === 'card' ? 'var(--card-bg)' : 'transparent');
+          const radiusCqw = (Math.max(0, Math.min(99, Number(el.radius ?? 8))) * 0.085).toFixed(2);
+          const borderCss = el.border ? '1.5px solid var(--paper-border)' : 'none';
+
+          let inner = '';
+          if (kind === 'text') {
+            inner = `<div class="cv-text" style="font-size:${fontSize}cqw;font-weight:${fontWeight};text-align:${align};color:${color};background:${bg};border-radius:${radiusCqw}cqw;border:${borderCss};">${parseInline(el.text || '')}</div>`;
+          } else if (kind === 'card') {
+            inner = `
+              <div class="cv-card" style="text-align:${align};color:${color};background:${bg};border-radius:${radiusCqw}cqw;border:${borderCss};">
+                ${el.title ? `<div class="cv-card-title">${parseInline(el.title)}</div>` : ''}
+                <div class="cv-card-body" style="font-size:${fontSize}cqw;font-weight:${fontWeight};">${parseInline(el.text || '')}</div>
+              </div>
+            `;
+          } else if (kind === 'image') {
+            const resolved = el.image ? resolveDeckImage(deck.slug, el.image) : null;
+            const fit = el.imageFit === 'contain' ? 'contain' : 'cover';
+            inner = `
+              <div class="cv-image" style="background:${bg};border-radius:${radiusCqw}cqw;border:${borderCss};">
+                ${
+                  resolved
+                    ? `<img src="${escapeHtml(resolved)}" alt="" style="object-fit:${fit};" draggable="false">`
+                    : `<div class="cv-image-ph"><span>IMG</span><small>${escapeHtml(el.image || t('seDropTitle'))}</small></div>`
+                }
+              </div>
+            `;
+          } else if (kind === 'shape') {
+            const isCircle = el.shapeKind === 'circle';
+            const rad = isCircle ? '9999px' : `${radiusCqw}cqw`;
+            inner = `<div class="cv-shape${isCircle ? ' is-circle' : ''}" style="background:${bg};border-radius:${rad};border:${borderCss};color:${color};font-size:${fontSize}cqw;font-weight:${fontWeight};text-align:${align};">${el.text ? parseInline(el.text) : ''}</div>`;
+          } else if (kind === 'badge') {
+            inner = `<div class="cv-badge" style="font-size:${fontSize}cqw;font-weight:${fontWeight};color:${color};background:${bg};border:${borderCss};">${parseInline(el.text || '')}</div>`;
+          } else if (kind === 'line') {
+            const showArrow = el.lineArrow !== false;
+            inner = `
+              <svg class="cv-line" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="2" y1="10" x2="${showArrow ? 90 : 98}" y2="10" stroke="${color}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+                ${showArrow ? `<polyline points="84,4 95,10 84,16" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}
+              </svg>
+            `;
+          }
+
+          return `
+            <div
+              class="cv-el cv-kind-${escapeHtml(kind)}"
+              data-cv-id="${escapeHtml(el.id || `el_${idx}`)}"
+              style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;z-index:${idx + 1};opacity:${opacity};"
+            >${inner}</div>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
 export function renderSlideContent(slide, deck) {
   const type = slide.type || 'editorial';
   switch (type) {
@@ -1684,6 +1883,14 @@ export function renderSlideContent(slide, deck) {
       return renderSplit(slide, deck);
     case 'grid':
       return renderGrid(slide, deck);
+    case 'compare':
+      return renderCompare(slide);
+    case 'steps':
+      return renderSteps(slide);
+    case 'stats':
+      return renderStats(slide);
+    case 'canvas':
+      return renderCanvas(slide, deck);
     case 'chart':
       return renderChart(slide);
     case 'reading':
