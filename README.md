@@ -1,14 +1,14 @@
-# Du Kích Studio (`dukich-studio`)
+# Teacher-Space (`teacher-space`)
 
-**Local-first editorial slide presenter, A4 Word Note editor, Apollo AI copilot, document viewer (PDF / Word / PowerPoint), Classes & Students manager, and infinite whiteboard built for teachers and trainers.**
+**The all-in-one, lightweight, and local workspace that unifies every tool you need to teach and present.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Non-Commercial](https://img.shields.io/badge/License-Non--Commercial-red.svg)](LICENSE)
 [![Built with Vite](https://img.shields.io/badge/Vite-6.x-646CFF.svg)](https://vite.dev/)
 [![Local First](https://img.shields.io/badge/Storage-Local%20First-2E7D32.svg)](#project-structure)
 
 No cloud lock-in, no subscriptions, and no database setup. Your slide decks, A4 notes, class rosters, documents, and whiteboards live as plain files on your machine and run directly in the browser on `http://localhost:5288/`.
 
-![Du Kích Studio Launcher](docs/screenshots/launcher.png)
+![Teacher-Space Launcher](docs/screenshots/launcher.png)
 
 ---
 
@@ -39,7 +39,7 @@ No cloud lock-in, no subscriptions, and no database setup. Your slide decks, A4 
 
 ## Security & API Key Privacy
 
-Du Kich Studio keeps API keys and local classroom records isolated from Git and unencrypted browser storage:
+Teacher-Space keeps API keys and local classroom records isolated from Git and unencrypted browser storage:
 
 - **Encrypted API Key Vault Outside the Repo**: Saved API keys are never written to `localStorage`, `sessionStorage`, or inside this project directory. Keys live in your OS user data directory (`%LOCALAPPDATA%\DuKichStudio\apollo-vault.v1.json` on Windows, `~/.config/DuKichStudio/apollo-vault.v1.json` on macOS/Linux).
 - **Authenticated Encryption at Rest**: Each secret uses `AES-256-GCM` with a per-secret Data Encryption Key wrapped by **Windows DPAPI (`CurrentUser` scope)** on Windows or a `0o600` keyfile on macOS/Linux. Optional **Session-only mode** holds the key strictly in memory until the server stops.
@@ -53,7 +53,7 @@ Du Kich Studio keeps API keys and local classroom records isolated from Git and 
 ### Option 1: One-Click Start (No Coding Required)
 
 1. Install **[Node.js LTS](https://nodejs.org/)** (v18 or newer, one-time install).
-2. Click **Code** -> **Download ZIP**, then extract anywhere on your computer (for example `Documents/dukich-studio`).
+2. Click **Code** -> **Download ZIP**, then extract anywhere on your computer (for example `Documents/teacher-space`).
 3. Double-click **`Start-Windows.bat`** (Windows) or **`Start-Mac.command`** (macOS).
 
 - First launch installs packages automatically and opens `http://localhost:5288/` in your browser.
@@ -63,15 +63,15 @@ Du Kich Studio keeps API keys and local classroom records isolated from Git and 
 
 Open this repository in **Antigravity, Claude Code, Cursor, Codex, or Windsurf** and send this prompt:
 
-> *"Tải repo https://github.com/trungo0512/dukich-studio về máy (hoặc mở thư mục hiện tại), đọc `SETUP_AGENT.md` và tiến hành setup cho tôi."*
+> *"Tải repo https://github.com/trungo0512/teacher-space về máy (hoặc mở thư mục hiện tại), đọc `SETUP_AGENT.md` và tiến hành setup cho tôi."*
 
 ### Option 3: Developer Setup (Terminal / Git)
 
 Requires **Node.js >= 18**.
 
 ```bash
-git clone https://github.com/trungo0512/dukich-studio.git
-cd dukich-studio
+git clone https://github.com/trungo0512/teacher-space.git
+cd teacher-space
 npm install
 npm run dev
 ```
@@ -105,7 +105,7 @@ Open:
 ## Project Structure
 
 ```text
-dukich-studio/
+teacher-space/
 ├── assets/images/        # Light & Dark SVG brand logos
 ├── decks/
 │   ├── my-folder-1/      # Starter walkthrough & interactive quiz decks
@@ -130,7 +130,7 @@ dukich-studio/
 
 ## Open Source Credits
 
-Du Kích Studio stands on the shoulders of great open-source projects:
+Teacher-Space stands on the shoulders of great open-source projects:
 
 - [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT License) - Infinite whiteboard canvas engine
 - [TipTap](https://github.com/ueberdosis/tiptap) (MIT License) - Extensible A4 rich-text Word editor
@@ -144,4 +144,4 @@ Du Kích Studio stands on the shoulders of great open-source projects:
 
 ## License
 
-Released under the [MIT License](LICENSE) by **Du Kich Studio** ([@trungo0512](https://github.com/trungo0512)).
+Released under the [Teacher-Space Non-Commercial Software License](LICENSE) by **Teacher-Space** ([@trungo0512](https://github.com/trungo0512)). Free for personal and classroom teaching use; commercial use, resale, white-labeling, or paid distribution is strictly prohibited without prior written permission.

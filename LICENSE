@@ -1,16 +1,35 @@
-MIT License
+Teacher-Space Non-Commercial Software License
 
-Copyright (c) 2026 IELTS Du Kich (https://github.com/trungo0512)
+Copyright (c) 2026 IELTS Du Kich (https://github.com/trungo0512/teacher-space)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any individual or non-profit
+educational user obtaining a copy of this software and associated documentation
+files (the "Software"), to use, copy, run, and modify the Software strictly for
+personal, private study, or non-commercial classroom teaching and presentation
+purposes, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. No Commercial Use:
+   You may NOT use the Software, or any derivative work based on the Software,
+   for any Commercial Purpose without prior written permission from the
+   Copyright Holder. Prohibited commercial activities include, without
+   limitation:
+   - Selling, reselling, licensing, sublicensing, renting, leasing, or charging
+     a fee for access to the Software or any modified version of it.
+   - Packaging, bundling, or distributing the Software as part of a paid
+     product, commercial course bundle, or proprietary software suite.
+   - Hosting or offering the Software (in whole or in part) as a paid SaaS,
+     hosted service, or monetized web platform.
+   - Rebranding or white-labeling the Software for commercial distribution.
+
+2. Attribution and License Notice:
+   The above copyright notice, this license notice, and attribution to the
+   original Teacher-Space repository (https://github.com/trungo0512/teacher-space)
+   must be included in all copies or substantial portions of the Software.
+   Third-party open-source dependencies retain their respective licenses.
+
+3. Commercial Inquiries:
+   For commercial licensing or permission requests, please contact the
+   Copyright Holder via https://github.com/trungo0512.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

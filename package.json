@@ -1,18 +1,18 @@
 {
-  "name": "dukich-studio",
+  "name": "teacher-space",
   "version": "1.3.0",
-  "description": "Du Kich Studio - Local-first editorial slide presenter, A4 Word Note editor, Apollo AI copilot (Cloud & Local), document viewer (PDF/Word/PPTX), Classes & Students manager, infinite whiteboard, and STEM teaching tools.",
+  "description": "Teacher-Space - The all-in-one, lightweight, and local workspace that unifies every tool you need to teach and present.",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "IELTS Du Kich <https://github.com/trungo0512>",
-  "homepage": "https://github.com/trungo0512/dukich-studio#readme",
+  "homepage": "https://github.com/trungo0512/teacher-space#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/trungo0512/dukich-studio.git"
+    "url": "https://github.com/trungo0512/teacher-space.git"
   },
   "bugs": {
-    "url": "https://github.com/trungo0512/dukich-studio/issues"
+    "url": "https://github.com/trungo0512/teacher-space/issues"
   },
   "keywords": [
     "slides",
